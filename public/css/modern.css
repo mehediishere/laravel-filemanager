@@ -194,6 +194,18 @@ body.lfm-modern #content.list .lfm-tick { top: 50%; margin-top: -10px; }
 body.lfm-modern #lfm-count { order: 0; margin-right: auto; font-weight: 600; white-space: nowrap; }
 body.lfm-modern.lfm-manage #actions > [data-action="use"] { display: none; }
 
+/* Upload and drop */
+body.lfm-modern [hidden] { display: none !important; }
+body.lfm-modern #lfm-drop { position: fixed; inset: .5rem; z-index: 1060; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; border: 2px dashed var(--fm-accent); border-radius: var(--fm-radius); background: color-mix(in srgb, var(--fm-tint) 92%, transparent); color: var(--fm-accent); font-weight: 600; pointer-events: none; }
+body.lfm-modern #lfm-drop .lfm-i { width: 56px; height: 56px; background: currentColor; -webkit-mask: var(--i-cloud) center / contain no-repeat; mask: var(--i-cloud) center / contain no-repeat; }
+body.lfm-modern #lfm-uploads { position: fixed; right: .75rem; bottom: 4.5rem; z-index: 1050; width: min(320px, calc(100% - 1.5rem)); max-height: 50vh; overflow: auto; padding: .75rem; border: 1px solid var(--fm-line); border-radius: var(--fm-radius); background: var(--fm-bg); box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+body.lfm-modern .lfm-up-title { font-weight: 600; }
+body.lfm-modern .lfm-bar { height: 5px; margin-top: .5rem; overflow: hidden; border-radius: 3px; background: var(--fm-line); }
+body.lfm-modern .lfm-bar i { display: block; height: 100%; background: var(--fm-accent); transition: width .3s; }
+body.lfm-modern #lfm-uploads ul { margin: .5rem 0 0; padding: 0; list-style: none; color: #d92d4a; word-break: break-word; }
+body.lfm-modern #lfm-uploads .lfm-btn { margin-top: .5rem; }
+body.lfm-modern #lfm-uploads .lfm-btn > span { display: inline; }
+
 /* Action bar */
 body.lfm-modern #actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem; padding: .5rem .75rem; background: var(--fm-bg) !important; border-top: 1px solid var(--fm-line) !important; }
 body.lfm-modern #actions > a { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .4rem; width: auto; min-width: 36px; height: 36px; padding: 0 .65rem; border: 0; border-radius: var(--fm-radius); font-size: 14px; line-height: 1; cursor: pointer; }

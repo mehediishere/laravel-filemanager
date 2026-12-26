@@ -13,7 +13,6 @@ $(function () {
   $('<button type="button" id="lfm-upload" class="lfm-btn-primary">')
     .append(icon('up'), $('<span>').text(lang.upload))
     .appendTo(tools);
-  $('#lfm-upload').on('click', function () { $('#uploadModal').modal('show'); });
 
   // the actions script.js added to the top bar join the bottom bar
   $('#nav-buttons [data-action]').each(function () {
@@ -93,5 +92,100 @@ $(function () {
   }, true);
   content.addEventListener('dblclick', function (e) {
     if (Date.now() < lockedUntil || $(e.target).hasClass('lfm-tick')) e.stopPropagation();
+  }, true);
+
+  // --- upload and drop: files go through script.js's Dropzone, so its type and size rules apply ---
+  var pending = 0;
+  var failed = false;
+  var dragDepth = 0;
+  var hooked = false;
+
+  var input = $('<input type="file" id="lfm-file" multiple hidden>').appendTo('body');
+  var drop = $('<div id="lfm-drop" hidden>').append(icon('cloud'), $('<span>').text(lang.drop)).appendTo('body');
+  var card = $('<div id="lfm-uploads" hidden>').appendTo('body');
+  var title = $('<div class="lfm-up-title">').appendTo(card);
+  var bar = $('<div class="lfm-bar"><i></i></div>').appendTo(card);
+  var errors = $('<ul>').appendTo(card);
+  var dismiss = $('<button type="button" class="lfm-btn" hidden>').text(lang.dismiss).appendTo(card);
+
+  dismiss.on('click', function () {
+    card.prop('hidden', true);
+    errors.empty();
+    failed = false;
+  });
+
+  function fail(file, message) {
+    failed = true;
+    var reason = $.isArray(message) ? message.join(' ') : (message && message.message) || String(message);
+    errors.append($('<li>').text(file.name + ': ' + reason));
+    dismiss.prop('hidden', false);
+  }
+
+  function dropzone() {
+    var zone = Dropzone.forElement('#uploadForm');
+    if (!hooked) {
+      hooked = true;
+      // a file the server refuses still counts as "success", with its messages as the response
+      zone.on('success', function (file, response) { if (response !== 'OK') fail(file, response); });
+      zone.on('error', fail);
+      zone.on('totaluploadprogress', function (percent) { bar.children().css('width', percent + '%'); });
+      zone.on('complete', function () {
+        pending = Math.max(0, pending - 1);
+        if (pending) return;
+        bar.prop('hidden', true);
+        card.prop('hidden', !failed);
+        loadFolders();
+      });
+    }
+    return zone;
+  }
+
+  function upload(files) {
+    if (!files.length) return;
+    var zone = dropzone();
+    pending += files.length;
+    title.text(lang.uploading.replace(':count', files.length));
+    bar.prop('hidden', false).children().css('width', 0);
+    dismiss.prop('hidden', !failed);
+    card.prop('hidden', false);
+    Array.prototype.forEach.call(files, function (file) { zone.addFile(file); });
+  }
+
+  $('#lfm-upload').on('click', function () { input.trigger('click'); });
+  input.on('change', function () {
+    upload(this.files);
+    this.value = '';
+  });
+
+  // script.js opens its upload window on any drag; drop straight onto the page instead
+  $(window).off('dragenter');
+
+  // only files from outside: dragging a thumbnail or some text is not an upload
+  function carriesFiles(e) {
+    var types = e.dataTransfer && e.dataTransfer.types;
+    return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
+  }
+  function endDrag() {
+    dragDepth = 0;
+    drop.prop('hidden', true);
+  }
+  document.addEventListener('dragenter', function (e) {
+    if (!carriesFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    drop.prop('hidden', false);
+  }, true);
+  document.addEventListener('dragover', function (e) {
+    if (carriesFiles(e)) e.preventDefault();
+  }, true);
+  document.addEventListener('dragleave', function (e) {
+    if (carriesFiles(e) && --dragDepth <= 0) endDrag();
+  }, true);
+  document.addEventListener('drop', function (e) {
+    if (!carriesFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation(); // Dropzone listens too; without this the file would go up twice
+    endDrag();
+    upload(e.dataTransfer.files);
   }, true);
 });
