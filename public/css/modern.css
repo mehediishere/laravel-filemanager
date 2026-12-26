@@ -178,13 +178,30 @@ body.lfm-modern .page-link { min-width: 36px; margin: 0 2px; border: 1px solid v
 body.lfm-modern #pagination .pagination:has(> :only-child), body.lfm-modern:has(#nav-buttons > ul.d-none) #pagination { display: none; }
 body.lfm-modern .page-item.active .page-link { border-color: var(--fm-accent); background: var(--fm-accent); color: #fff; }
 
+/* Selection */
+body.lfm-modern .lfm-btn { display: inline-flex; align-items: center; gap: .4rem; height: 36px; padding: 0 .65rem; border: 1px solid var(--fm-line); border-radius: var(--fm-radius); background: var(--fm-bg); color: var(--fm-text); font: inherit; cursor: pointer; }
+body.lfm-modern .lfm-btn > span { display: none; }
+body.lfm-modern .lfm-btn.on { border-color: var(--fm-accent); background: var(--fm-tint); color: var(--fm-accent); }
+body.lfm-modern .lfm-i[data-i="select"] { display: inline-block; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--i-select) center / contain no-repeat; mask: var(--i-select) center / contain no-repeat; }
+body.lfm-modern:has(#nav-buttons > ul.d-none) #lfm-select { display: none; }
+body.lfm-modern .lfm-tick { position: absolute; z-index: 1; top: .75rem; left: .75rem; width: 20px; height: 20px; border: 1.5px solid color-mix(in srgb, #1c2030 30%, #fff); border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .18); opacity: 0; transition: opacity .12s; }
+body.lfm-modern .lfm-tick::after { content: ""; position: absolute; inset: 2px; background: #fff; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; visibility: hidden; }
+body.lfm-modern #content > a:has(.square.selected) .lfm-tick { border-color: var(--fm-accent); background: var(--fm-accent); }
+body.lfm-modern #content > a:has(.square.selected) .lfm-tick::after { visibility: visible; }
+body.lfm-modern #content > a:is(:hover, :focus-visible, :has(.square.selected)) .lfm-tick, body.lfm-modern.lfm-selecting .lfm-tick { opacity: 1; }
+body.lfm-modern #content.list > a { padding-left: 2.4rem; }
+body.lfm-modern #content.list .lfm-tick { top: 50%; margin-top: -10px; }
+body.lfm-modern #lfm-count { order: 0; margin-right: auto; font-weight: 600; white-space: nowrap; }
+body.lfm-modern.lfm-manage #actions > [data-action="use"] { display: none; }
+
 /* Action bar */
 body.lfm-modern #actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem; padding: .5rem .75rem; background: var(--fm-bg) !important; border-top: 1px solid var(--fm-line) !important; }
 body.lfm-modern #actions > a { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .4rem; width: auto; min-width: 36px; height: 36px; padding: 0 .65rem; border: 0; border-radius: var(--fm-radius); font-size: 14px; line-height: 1; cursor: pointer; }
 body.lfm-modern #actions > a:hover { background: var(--fm-soft); }
 body.lfm-modern #actions > a > span { display: none; }
+body.lfm-modern #actions > #cancel_selection > span { display: none !important; }
 body.lfm-modern #actions > a > i { margin: 0; }
-body.lfm-modern #actions > #cancel_selection { order: 0; margin-right: auto; }
+body.lfm-modern #actions > #cancel_selection { order: 0; }
 body.lfm-modern #actions > [data-action="openfolder"] { order: 1; }
 body.lfm-modern #actions > [data-action="preview"] { order: 2; }
 body.lfm-modern #actions > [data-action="rename"] { order: 3; }
@@ -223,7 +240,7 @@ body.lfm-modern #content .container { max-width: 100%; padding: 0; }
   body.lfm-modern #lfm-tools { flex: 1 1 auto; flex-wrap: nowrap; margin-left: auto; }
   body.lfm-modern .search-bar { flex: 0 1 280px; }
   body.lfm-modern #nav-buttons { flex: none; }
-  body.lfm-modern .lfm-btn-primary > span, body.lfm-modern #actions > a > span { display: inline; }
+  body.lfm-modern .lfm-btn-primary > span, body.lfm-modern .lfm-btn > span, body.lfm-modern #actions > a > span { display: inline; }
   body.lfm-modern #lfm-side { position: sticky; top: 57px; bottom: auto; flex: none; width: 220px; height: calc(100vh - 57px); transform: none; box-shadow: none; }
   body.lfm-modern #main { padding: 1rem 1rem 5rem; }
   body.lfm-modern #content.grid:has(> a) { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
