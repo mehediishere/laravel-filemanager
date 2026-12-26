@@ -1,0 +1,7 @@
+/* Modern look for Laravel Filemanager. Change colours through config('lfm.theme'). */
+body.lfm-modern {
+  --fm-muted: color-mix(in srgb, var(--fm-text) 55%, var(--fm-bg));
+  --fm-line: color-mix(in srgb, var(--fm-text) 11%, var(--fm-bg));
+  --fm-soft: color-mix(in srgb, var(--fm-text) 4%, var(--fm-bg));
+  --fm-tint: color-mix(in srgb, var(--fm-accent) 10%, var(--fm-bg));
+}

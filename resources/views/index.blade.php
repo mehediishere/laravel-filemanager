@@ -23,6 +23,7 @@
   <style>{!! \File::get(base_path('vendor/unisharp/laravel-filemanager/public/css/lfm.css')) !!}</style>
   {{-- Use the line below instead of the above if you need to cache the css. --}}
   {{-- <link rel="stylesheet" href="{{ asset('/vendor/laravel-filemanager/css/lfm.css') }}"> --}}
+  @includeWhen(config('lfm.modern_ui', true), 'laravel-filemanager::modern.head')
 </head>
 <body>
   <nav class="navbar sticky-top navbar-expand-lg navbar-dark" id="nav">
@@ -329,5 +330,6 @@
       };
     }
   </script>
+  @includeWhen(config('lfm.modern_ui', true), 'laravel-filemanager::modern.foot')
 </body>
 </html>
