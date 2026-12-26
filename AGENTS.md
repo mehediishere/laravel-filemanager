@@ -25,6 +25,7 @@ Edits inside upstream files:
 |---|---|
 | `resources/views/index.blade.php` | The two `@includeWhen(config('lfm.modern_ui', true), ...)` lines; loads `clipboard.min.js` and starts `ClipboardJS`; adds the "Z to A" and "newest first" sort entries |
 | `public/js/script.js` | Sorting, Ctrl / Cmd multi-select, copy URL in the preview, and `[data-action=openfolder]` in `toggleActions` (upstream renamed the button and missed that line) |
+| `src/LfmPath.php` | `files()` also sorts newest first and Z to A, so those orders hold across pages (upstream only sorts ascending) |
 | `src/Lfm.php` | Default type and folder are `image` / `images`; `translateFromUtf8` accepts `null` |
 | `config/lfm.php` | Fork defaults: package routes off, `images` folder, 5 MB size limits |
 
@@ -73,7 +74,7 @@ Projects read the file manager's page from outside it (their image pickers), and
 - A selected thumbnail is `#content .square.selected`, with the image as `background-image` on its first child `div`. Nothing else goes inside `.square`.
 - The confirm control is `<a data-action="use">` and is itself the click target (its children have `pointer-events: none`).
 - `getSelectedItems()` stays callable and `#content` stays the items container.
-- `modern.js` uses these globals: `items`, `selected`, `multi_selection_enabled`, `updateSelectedStyle`, `toggleActions`, `loadItems`, `loadFolders`, `goTo`, `clearSelected`, `getSelectedItems`, `usingWysiwygEditor`.
+- `modern.js` uses these globals: `sort_type` (it makes newest first the default), `items`, `selected`, `multi_selection_enabled`, `updateSelectedStyle`, `toggleActions`, `loadItems`, `loadFolders`, `goTo`, `clearSelected`, `getSelectedItems`, `usingWysiwygEditor`.
 - `modern.js` replaces the Dropzone `success` handler set in `index.blade.php`, and sends `working_dir` itself (the folder a file was added in). If upstream changes that handler, carry the change over.
 - And these elements: `#nav`, `#nav-buttons`, `#breadcrumbs`, `.action-bar .search-bar`, `#keyword`, `#actions`, `#cancel_selection`, `#tree`, `#add-folder`, `#content`, `#uploadForm`, `[data-sortby]`, `[data-display]`.
 

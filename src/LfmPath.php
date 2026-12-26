@@ -119,7 +119,21 @@ class LfmPath
             return $this->pretty($file_path);
         }, $this->storage->files());
 
-        return $this->sortByColumn($files);
+        // the order is decided here, before the list is cut into pages
+        $sort_type = $this->helper->input('sort_type');
+        $sorted = $this->sortByColumn($files);
+
+        if ($sort_type === 'alphabetic_desc') {
+            return array_reverse($sorted);
+        }
+
+        if ($sort_type === 'time_desc') {
+            uasort($sorted, function ($a, $b) {
+                return $b->time <=> $a->time;
+            });
+        }
+
+        return $sorted;
     }
 
     public function pretty($item_path, $isDirectory = false)

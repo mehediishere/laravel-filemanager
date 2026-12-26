@@ -5,6 +5,7 @@ $(function () {
   var icon = function (name) { return $('<i class="lfm-i">').attr('data-i', name); };
 
   $('body').addClass('lfm-modern');
+  sort_type = 'time_desc'; // newest first; the first list is asked for after this has run
 
   // one toolbar: breadcrumbs, then search, view, sort and Upload
   $('#breadcrumbs').insertBefore('#loading');
