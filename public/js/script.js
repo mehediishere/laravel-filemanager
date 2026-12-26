@@ -248,7 +248,7 @@ function toggleActions() {
   $('[data-action=resize]').toggleClass('d-none', !(one_selected && only_image));
   $('[data-action=crop]').toggleClass('d-none', !(one_selected && only_image));
   $('[data-action=trash]').toggleClass('d-none', !many_selected);
-  $('[data-action=open]').toggleClass('d-none', !one_selected || only_file);
+  $('[data-action=openfolder]').toggleClass('d-none', !one_selected || only_file);
   $('#cancel_selection').toggleClass('d-none', selected.length === 0);
   $('#actions').toggleClass('d-none', selected.length === 0);
   $('#fab').toggleClass('shifted-up', selected.length !== 0);
