@@ -205,6 +205,12 @@ $(function () {
     this.value = '';
   });
 
+  // an empty folder says that files can be dropped on it, and opens the chooser on click
+  $('#empty').append(
+    $('<span class="lfm-hint lfm-hint-drag">').text(lang['drop-hint']),
+    $('<span class="lfm-hint lfm-hint-tap">').text(lang['tap-hint'])
+  ).on('click', function () { input.trigger('click'); });
+
   // script.js opens its upload window on any drag; drop straight onto the page instead
   $(window).off('dragenter');
 
