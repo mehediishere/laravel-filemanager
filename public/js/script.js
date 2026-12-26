@@ -4,6 +4,7 @@ var sort_type = 'alphabetic';
 var multi_selection_enabled = false;
 var selected = [];
 var items = [];
+var is_deleting = false
 
 $.fn.fab = function (options) {
   var menu = this;
@@ -96,16 +97,10 @@ $(document).ready(function () {
 // ==  Navbar actions  ==
 // ======================
 
-$('#multi_selection_toggle').click(function () {
-  multi_selection_enabled = !multi_selection_enabled;
+$('#cancel_selection').click(clearSelected);
 
-  $('#multi_selection_toggle i')
-    .toggleClass('fa-times', multi_selection_enabled)
-    .toggleClass('fa-check-double', !multi_selection_enabled);
-
-  if (!multi_selection_enabled) {
-    clearSelected();
-  }
+$('#multiple-selection-toggle').change(function () {
+  multi_selection_enabled = $(this).is(':checked');
 });
 
 $(document).keydown(function (e) {
@@ -164,6 +159,27 @@ $(document).on('click', '[data-display]', function() {
   loadItems();
 });
 
+$(document).on('click', '#keyword-button', function() {
+  loadItems();
+});
+
+$(document).on('click', '#keyword-reset-button', function() {
+  $('#keyword').val("");
+  loadItems();
+});
+
+$(document).on('keydown', '#keyword', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    loadItems();
+  }
+
+  if (e.key === 'Escape') {
+    $(this).val('');
+    loadItems();
+  }
+});
+
 $(document).on('click', '[data-action]', function() {
   window[$(this).data('action')]($(this).data('multiple') ? getSelectedItems() : getOneSelectedElement());
 });
@@ -190,9 +206,6 @@ function toggleSelected (e) {
 
 function clearSelected () {
   selected = [];
-
-  multi_selection_enabled = false;
-
   updateSelectedStyle();
 }
 
@@ -236,9 +249,9 @@ function toggleActions() {
   $('[data-action=crop]').toggleClass('d-none', !(one_selected && only_image));
   $('[data-action=trash]').toggleClass('d-none', !many_selected);
   $('[data-action=open]').toggleClass('d-none', !one_selected || only_file);
-  $('#multi_selection_toggle').toggleClass('d-none', usingWysiwygEditor() || !many_selected);
+  $('#cancel_selection').toggleClass('d-none', selected.length === 0);
   $('#actions').toggleClass('d-none', selected.length === 0);
-  $('#fab').toggleClass('d-none', selected.length !== 0);
+  $('#fab').toggleClass('shifted-up', selected.length !== 0);
 }
 
 // ======================
@@ -304,9 +317,13 @@ function performLfmRequest(url, parameter, type) {
 }
 
 function displayErrorResponse(jqXHR) {
-  var message = JSON.parse(jqXHR.responseText)
-  if (Array.isArray(message)) {
-    message = message.join('<br>')
+  try {
+    var message = JSON.parse(jqXHR.responseText)
+    if (Array.isArray(message)) {
+      message = message.join('<br>')
+    }
+  } catch (e) {
+    var message = jqXHR.responseText;
   }
   notify('<div style="max-height:50vh;overflow: auto;">' + message + '</div>');
 }
@@ -444,7 +461,8 @@ function createPagination(paginationSetting) {
 
 function loadItems(page) {
   loading(true);
-  performLfmRequest('jsonitems', {show_list: show_list, sort_type: sort_type, page: page || 1}, 'html')
+  var keyword = $('#keyword').val();
+  performLfmRequest('jsonitems', { show_list: show_list, sort_type: sort_type, page: page || 1, keyword: keyword }, 'html')
     .done(function (data) {
       selected = [];
       var response = JSON.parse(data);
@@ -497,7 +515,7 @@ function loadItems(page) {
             });
 
           if (item.thumb_url) {
-            var image = $('<div>').css('background-image', 'url("' + item.thumb_url + '?timestamp=' + item.time + '")');
+            var image = $('<div>').css('background-image', 'url("' + item.thumb_url + '")');
           } else {
             var icon = $('<div>').addClass('ico');
             var image = $('<div>').addClass('mime-icon ico-' + item.icon).append(icon);
@@ -505,7 +523,7 @@ function loadItems(page) {
 
           template.find('.square').append(image);
           template.find('.item_name').text(item.name);
-          template.find('time').text((new Date(item.time * 1000)).toLocaleString());
+          template.find('time').text(item.time ? (new Date(item.time * 1000)).toLocaleString() : '');
 
           $('#content').append(template);
         });
@@ -588,9 +606,19 @@ function rename(item) {
 
 function trash(items) {
   confirm(lang['message-delete'], function () {
+    if (window.is_deleting) {
+      return
+    }
+    window.is_deleting = true
+    $('#confirm-button-yes').toggleClass('disabled', is_deleting)
     performLfmRequest('delete', {
       items: items.map(function (item) { return item.name; })
-    }).done(refreshFoldersAndItems)
+    }).done(function (response) {
+      refreshFoldersAndItems(response)
+    }).always(function () {
+      window.is_deleting = false
+      $('#confirm-button-yes').toggleClass('disabled', is_deleting)
+    })
   });
 }
 
@@ -621,7 +649,7 @@ function download(items) {
   });
 }
 
-function open(item) {
+function openfolder(item) {
   goTo(item.url);
 }
 
@@ -638,7 +666,7 @@ function preview(items) {
       .addClass(index === 0 ? 'active' : '');
 
     if (item.thumb_url) {
-      carouselItem.find('.carousel-image').css('background-image', 'url(\'' + item.url + '?timestamp=' + item.time + '\')');
+      carouselItem.find('.carousel-image').css('background-image', 'url(\'' + item.url + '\')');
     } else {
       carouselItem.find('.carousel-image').css('width', '50vh').append($('<div>').addClass('mime-icon ico-' + item.icon));
     }
@@ -815,7 +843,7 @@ function usingTinymce3() {
 }
 
 function usingTinymce4AndColorbox() {
-  return !!getUrlParam('field_name');
+  return !!getUrlParam('field_name') && getUrlParam('editor') != 'tinymce5';
 }
 
 function usingTinymce5(){
@@ -841,7 +869,7 @@ function usingWysiwygEditor() {
 function defaultParameters() {
   return {
     working_dir: $('#working_dir').val(),
-    type: $('#type').val()
+    type: $('#type').val(),
   };
 }
 
@@ -855,7 +883,7 @@ function notify(body) {
 
 function confirm(body, callback) {
   $('#confirm').find('.btn-primary').toggle(callback !== undefined);
-  $('#confirm').find('.btn-primary').click(callback);
+  $('#confirm').find('.btn-primary').unbind().click(callback);
   $('#confirm').modal('show').find('.modal-body').html(body);
 }
 
