@@ -117,6 +117,9 @@ body.lfm-modern .search-bar { flex: 1 0 100%; display: flex; align-items: center
 body.lfm-modern .search-bar::before { content: ""; flex: none; width: 16px; height: 16px; background: var(--fm-muted); -webkit-mask: var(--i-search) center / contain no-repeat; mask: var(--i-search) center / contain no-repeat; }
 body.lfm-modern .search-bar input { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; color: var(--fm-text); font-size: 14px; }
 body.lfm-modern .search-bar .btn { display: none; }
+/* one box: the focus ring goes around the search bar, not around the field inside (.form-control) */
+body.lfm-modern .search-bar:focus-within { box-shadow: 0 0 0 1px var(--fm-accent), 0 0 0 4px var(--fm-tint); }
+body.lfm-modern .search-bar input.form-control:focus { box-shadow: none; }
 body.lfm-modern #nav-buttons { display: flex !important; flex: 1 1 auto; flex-basis: auto; }
 body.lfm-modern #nav-buttons > ul { display: flex; flex-direction: row; align-items: center; margin: 0; }
 body.lfm-modern #nav-buttons > ul.d-none { display: none !important; }
