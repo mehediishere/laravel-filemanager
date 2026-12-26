@@ -255,6 +255,13 @@ body.lfm-modern #content .btn-group { display: flex; flex-wrap: wrap; justify-co
 body.lfm-modern #content .btn-group > .btn { flex: none; margin: 0; border-radius: var(--fm-radius); }
 body.lfm-modern #content .container { max-width: 100%; padding: 0; }
 
+/* Dark: the colours change in head.blade.php; these are Bootstrap's own white parts */
+:root[data-lfm-mode="dark"] body.lfm-modern .bg-light { background: var(--fm-soft) !important; }
+:root[data-lfm-mode="dark"] body.lfm-modern .close { color: var(--fm-text); text-shadow: none; }
+:root[data-lfm-mode="dark"] body.lfm-modern .input-group-text { border-color: var(--fm-line); background: var(--fm-soft); color: var(--fm-text); }
+:root[data-lfm-mode="dark"] body.lfm-modern .table :is(th, td) { border-color: var(--fm-line); color: var(--fm-text); }
+:root[data-lfm-mode="dark"] body.lfm-modern .text-muted { color: var(--fm-muted) !important; }
+
 @media (min-width: 720px) {
   body.lfm-modern #empty { height: calc(100vh - 114px); height: calc(100dvh - 114px); } /* one-row toolbar */
   body.lfm-modern #nav { flex-wrap: nowrap; }

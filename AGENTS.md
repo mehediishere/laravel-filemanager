@@ -6,6 +6,8 @@ This is a fork of [UniSharp/laravel-filemanager](https://github.com/UniSharp/lar
 
 Put new work in new files. Edit an upstream file only when there is no other way, and add it to the list below in the same commit.
 
+A new setting of the look also gets a commented line, with its default and what it does, in the "Look" block of `config/lfm.php`: that file is what a project gets from `vendor:publish`.
+
 ## What the fork adds
 
 New files (upstream has none of these, so they never conflict):
@@ -27,7 +29,7 @@ Edits inside upstream files:
 | `public/js/script.js` | Sorting, Ctrl / Cmd multi-select, copy URL in the preview, and `[data-action=openfolder]` in `toggleActions` (upstream renamed the button and missed that line) |
 | `src/LfmPath.php` | `files()` also sorts newest first and Z to A, so those orders hold across pages (upstream only sorts ascending) |
 | `src/Lfm.php` | Default type and folder are `image` / `images`; `translateFromUtf8` accepts `null` |
-| `config/lfm.php` | Fork defaults: package routes off, `images` folder, 5 MB size limits |
+| `config/lfm.php` | Fork defaults: package routes off, `images` folder, 5 MB size limits; the commented "Look" block |
 
 ## Settings of the modern look
 
@@ -40,8 +42,22 @@ In the project's `config/lfm.php`; every key is optional.
     'background' => '#ffffff',
     'text' => '#1c2030',
     'radius' => '10px',
+
+    // dark mode, every key optional
+    'dark_key' => 'theme',   // localStorage key holding 'dark', 'light', 'auto' or 'system'
+    'mode' => null,          // 'light' or 'dark' fixes it and ignores the browser
+    'dark' => [              // colours in dark mode; accent defaults to a lighter `accent`
+        'background' => '#0c1427',
+        'text' => '#d0d6e1',
+    ],
 ],
 ```
+
+### Dark mode
+
+- `head.blade.php` sets `data-lfm-mode` on `<html>` before the first paint, and again on the `storage` event, so a project's own switch applies at once. With nothing saved, the page is light.
+- localStorage is per origin. A project that keeps the choice on the server sets `config(['lfm.theme.mode' => ...])` in a middleware.
+- Colours come from `--fm-*` variables; Bootstrap's white parts are overridden in the "Dark" block of `modern.css`. A new hard-coded light colour needs a line there.
 
 ## Merging from UniSharp
 
@@ -85,6 +101,7 @@ After a merge or a change to the look, try in a real browser, at about 332px wid
 - Create a folder, open it with one click, upload by button and by drop, a file type that is refused, rename, move, download, resize, crop, delete.
 - Sort all four ways, search, grid and list, checkboxes, Select, Ctrl multi-select, preview and copy URL.
 - From a project's forms: a single image, several images, a non-image file, the editor's image button.
+- Dark mode: every screen, dialog, resize and crop; the project's switch changes it live.
 - With `modern_ui => false`, the upstream look still works.
 
 ## Known limit

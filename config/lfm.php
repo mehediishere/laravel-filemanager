@@ -11,6 +11,48 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Look
+    |--------------------------------------------------------------------------
+    | Every option below is optional. To change one, remove its "//".
+    | A commented line shows the default. After a change, reload the page
+    | (run "php artisan config:clear" first if the config is cached).
+     */
+
+    // false shows the package's original look; 'theme' is then ignored.
+    // 'modern_ui'             => true,
+
+    'theme'                    => [
+        // Main colour: buttons, the open folder, ticked files. Any CSS colour.
+        // 'accent'     => '#2563eb',
+
+        // Page and text colours in light mode.
+        // 'background' => '#ffffff',
+        // 'text'       => '#1c2030',
+
+        // Roundness of buttons, tiles and boxes.
+        // 'radius'     => '10px',
+
+        // Colours in dark mode. 'accent' is 'accent' above mixed with 30% white
+        // unless you set it.
+        // 'dark'       => [
+        //     'accent'     => '#9b6bff',
+        //     'background' => '#0c1427',
+        //     'text'       => '#d0d6e1',
+        // ],
+
+        // Light or dark follows what your site saves in the browser:
+        // localStorage.setItem('theme', 'dark'), 'light', or 'auto' (the computer's setting).
+        // Nothing saved means light. Change the name here if your site uses another.
+        // 'dark_key'   => 'theme',
+
+        // Lock the look to 'light' or 'dark', ignoring the browser. If the choice is
+        // stored on the server, set it in a middleware instead:
+        // config(['lfm.theme.mode' => $mode]);
+        // 'mode'       => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Routing
     | When "true" you can access through route /filemanager without defining in web.php file
     |
