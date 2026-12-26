@@ -264,4 +264,6 @@ $(function () {
   $.each({alphabetic: 'sort-az', alphabetic_desc: 'sort-za', time_desc: 'sort-newest', time: 'sort-oldest'}, function (by, label) {
     $('[data-sortby="' + by + '"] span').text(lang[label]);
   });
+
+  $('html').removeClass('lfm-loading'); // head.blade.php hid the page until now
 });
