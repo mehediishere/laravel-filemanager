@@ -59,6 +59,12 @@ $(function () {
     $('#content > a[data-id]').not(':has(.lfm-tick)').prepend('<span class="lfm-tick"></span>');
     $('body').toggleClass('lfm-selecting', selecting || selected.length > 1);
     $('#lfm-select').toggleClass('on', selecting);
+    $('#content > a[data-id] time').each(function () {
+      var item = items[$(this).closest('a').data('id')];
+      if (item && item.time) {
+        $(this).text(new Date(item.time * 1000).toLocaleDateString(/^en/.test(document.documentElement.lang) ? 'en-GB' : document.documentElement.lang || undefined, {day: 'numeric', month: 'short', year: 'numeric'}));
+      }
+    });
     $('#lfm-count').text(lang.selected.replace(':count', selected.length));
     $('#actions [data-action="use"] span').text(lang.insert.replace(':count', selected.length));
   }
@@ -188,4 +194,21 @@ $(function () {
     endDrag();
     upload(e.dataTransfer.files);
   }, true);
+
+  // --- search as you type, sort names, short dates ---
+  var searchTimer;
+  $('#keyword').on('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { loadItems(); }, 300);
+  });
+  // any other reload (another folder, Enter) makes a waiting search stale
+  var loadItems_ = window.loadItems;
+  window.loadItems = function () {
+    clearTimeout(searchTimer);
+    return loadItems_.apply(this, arguments);
+  };
+
+  $.each({alphabetic: 'sort-az', alphabetic_desc: 'sort-za', time_desc: 'sort-newest', time: 'sort-oldest'}, function (by, label) {
+    $('[data-sortby="' + by + '"] span').text(lang[label]);
+  });
 });
