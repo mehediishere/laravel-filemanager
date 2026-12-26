@@ -224,6 +224,7 @@ body.lfm-modern #actions > [data-action="move"] { order: 7; }
 body.lfm-modern #actions > [data-action="trash"] { order: 8; color: #d92d4a; }
 body.lfm-modern #actions > [data-action="use"] { order: 9; background: var(--fm-accent); color: #fff; }
 body.lfm-modern #actions > [data-action="use"] > * { pointer-events: none; }
+body.lfm-modern #actions > [data-action="use"] > span { display: inline; }
 
 /* Dialogs, preview, crop and resize */
 body.lfm-modern .modal-content { border: 0; border-radius: calc(var(--fm-radius) + 4px); background: var(--fm-bg); color: var(--fm-text); box-shadow: 0 20px 60px rgb(0 0 0 / .25); }

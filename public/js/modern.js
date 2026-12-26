@@ -38,6 +38,7 @@ $(function () {
   var lockedUntil = 0;     // swallows the second half of a double click that opened a folder
 
   if (!lfmModern.picker) $('body').addClass('lfm-manage');
+  var single = usingWysiwygEditor(); // an editor receives one file only
 
   $('<button type="button" id="lfm-select" class="lfm-btn">')
     .append(icon('select'), $('<span>').text(lang.select))
@@ -48,6 +49,7 @@ $(function () {
       if (!selecting) clearSelected();
       refresh();
     });
+  if (single) $('#lfm-select').prop('hidden', true);
   $('<span id="lfm-count">').insertAfter('#cancel_selection');
 
   // script.js turns multi-selection off whenever a key is released
@@ -56,6 +58,11 @@ $(function () {
   });
 
   function refresh() {
+    if (single && selected.length > 1) {
+      selected = [selected[selected.length - 1]];
+      updateSelectedStyle(); // calls back here with one selected
+      return;
+    }
     $('#content > a[data-id]').not(':has(.lfm-tick)').prepend('<span class="lfm-tick"></span>');
     $('body').toggleClass('lfm-selecting', selecting || selected.length > 1);
     $('#lfm-select').toggleClass('on', selecting);
@@ -73,6 +80,18 @@ $(function () {
   var toggleActions = window.toggleActions;
   window.toggleActions = function () {
     toggleActions.apply(this, arguments);
+    if (reselect) {
+      var names = reselect;
+      reselect = null;
+      selected = [];
+      items.forEach(function (item, index) {
+        if (names.indexOf(item.name) !== -1) selected.push(index);
+      });
+      if (selected.length) {
+        updateSelectedStyle(); // calls back here
+        return;
+      }
+    }
     refresh();
   };
 
@@ -105,6 +124,8 @@ $(function () {
   var failed = false;
   var dragDepth = 0;
   var hooked = false;
+  var arrived = {};        // folders that received a file in this batch
+  var reselect = null;     // names to select again once the list is redrawn
 
   var input = $('<input type="file" id="lfm-file" multiple hidden>').appendTo('body');
   var drop = $('<div id="lfm-drop" hidden>').append(icon('cloud'), $('<span>').text(lang.drop)).appendTo('body');
@@ -127,12 +148,28 @@ $(function () {
     dismiss.prop('hidden', false);
   }
 
+  // show the new files, keeping the page number and selection; leave other folders and crop or resize alone
+  function showArrivals() {
+    var here = arrived[$('#working_dir').val()];
+    arrived = {};
+    if (!here || $('#nav-buttons > ul').hasClass('d-none')) return;
+    reselect = getSelectedItems().map(function (item) { return item.name; });
+    loadItems($('#pagination .page-item.active').attr('data-num'));
+  }
+
   function dropzone() {
     var zone = Dropzone.forElement('#uploadForm');
     if (!hooked) {
       hooked = true;
+      // the folder is chosen when a file is added: Dropzone would read the form only when the file's turn comes
+      $('#uploadForm [name="working_dir"]').removeAttr('name');
+      zone.on('sending', function (file, xhr, data) { data.append('working_dir', file.lfmDir); });
+      // replaces the page's own handler, which reloads everything after each file
+      zone.off('success');
       // a file the server refuses still counts as "success", with its messages as the response
-      zone.on('success', function (file, response) { if (response !== 'OK') fail(file, response); });
+      zone.on('success', function (file, response) {
+        if (response === 'OK') arrived[file.lfmDir] = true; else fail(file, response);
+      });
       zone.on('error', fail);
       zone.on('totaluploadprogress', function (percent) { bar.children().css('width', percent + '%'); });
       zone.on('complete', function () {
@@ -140,7 +177,7 @@ $(function () {
         if (pending) return;
         bar.prop('hidden', true);
         card.prop('hidden', !failed);
-        loadFolders();
+        showArrivals();
       });
     }
     return zone;
@@ -154,7 +191,11 @@ $(function () {
     bar.prop('hidden', false).children().css('width', 0);
     dismiss.prop('hidden', !failed);
     card.prop('hidden', false);
-    Array.prototype.forEach.call(files, function (file) { zone.addFile(file); });
+    var folder = $('#working_dir').val();
+    Array.prototype.forEach.call(files, function (file) {
+      file.lfmDir = folder;
+      zone.addFile(file);
+    });
   }
 
   $('#lfm-upload').on('click', function () { input.trigger('click'); });
@@ -167,7 +208,12 @@ $(function () {
   $(window).off('dragenter');
 
   // only files from outside: dragging a thumbnail or some text is not an upload
+  var ownDrag = false; // browsers list "Files" when an image of the page is dragged
+  document.addEventListener('dragstart', function () { ownDrag = true; }, true);
+  document.addEventListener('dragend', function () { ownDrag = false; }, true);
+  document.addEventListener('mousemove', function () { ownDrag = false; }, true); // never fires during a drag
   function carriesFiles(e) {
+    if (ownDrag) return false;
     var types = e.dataTransfer && e.dataTransfer.types;
     return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
   }
@@ -206,6 +252,12 @@ $(function () {
   window.loadItems = function () {
     clearTimeout(searchTimer);
     return loadItems_.apply(this, arguments);
+  };
+
+  var goTo_ = window.goTo;
+  window.goTo = function () {
+    $('#keyword').val('');
+    return goTo_.apply(this, arguments);
   };
 
   $.each({alphabetic: 'sort-az', alphabetic_desc: 'sort-za', time_desc: 'sort-newest', time: 'sort-oldest'}, function (by, label) {

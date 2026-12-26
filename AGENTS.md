@@ -73,7 +73,8 @@ Projects read the file manager's page from outside it (their image pickers), and
 - A selected thumbnail is `#content .square.selected`, with the image as `background-image` on its first child `div`. Nothing else goes inside `.square`.
 - The confirm control is `<a data-action="use">` and is itself the click target (its children have `pointer-events: none`).
 - `getSelectedItems()` stays callable and `#content` stays the items container.
-- `modern.js` uses these globals: `items`, `selected`, `multi_selection_enabled`, `updateSelectedStyle`, `toggleActions`, `loadItems`, `loadFolders`, `goTo`, `clearSelected`.
+- `modern.js` uses these globals: `items`, `selected`, `multi_selection_enabled`, `updateSelectedStyle`, `toggleActions`, `loadItems`, `loadFolders`, `goTo`, `clearSelected`, `getSelectedItems`, `usingWysiwygEditor`.
+- `modern.js` replaces the Dropzone `success` handler set in `index.blade.php`, and sends `working_dir` itself (the folder a file was added in). If upstream changes that handler, carry the change over.
 - And these elements: `#nav`, `#nav-buttons`, `#breadcrumbs`, `.action-bar .search-bar`, `#keyword`, `#actions`, `#cancel_selection`, `#tree`, `#add-folder`, `#content`, `#uploadForm`, `[data-sortby]`, `[data-display]`.
 
 ## Browser checks
