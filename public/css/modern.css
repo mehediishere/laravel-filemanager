@@ -235,6 +235,8 @@ body.lfm-modern #actions > [data-action="download"] { order: 6; }
 body.lfm-modern #actions > [data-action="move"] { order: 7; }
 body.lfm-modern #actions > [data-action="trash"] { order: 8; color: #d92d4a; }
 body.lfm-modern #actions > [data-action="use"] { order: 9; background: var(--fm-accent); color: #fff; }
+/* without this the hover of the other actions wins, and white text ends up on a pale fill */
+body.lfm-modern #actions > [data-action="use"]:hover { background: color-mix(in srgb, var(--fm-accent) 85%, #000); }
 body.lfm-modern #actions > [data-action="use"] > * { pointer-events: none; }
 body.lfm-modern #actions > [data-action="use"] > span { display: inline; }
 

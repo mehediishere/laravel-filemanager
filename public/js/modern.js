@@ -39,6 +39,10 @@ $(function () {
   var lockedUntil = 0;     // swallows the second half of a double click that opened a folder
 
   if (!lfmModern.picker) $('body').addClass('lfm-manage');
+  // In a frame with no callback or editor to hand files to, the page around it reads the choice
+  // from the click on Insert. script.js would also open the file in a new tab.
+  var framed = lfmModern.picker && window.parent !== window && !window.opener && !usingWysiwygEditor() && !getUrlParam('callback');
+  if (framed) window.use = function () {};
   var single = usingWysiwygEditor(); // an editor receives one file only
 
   $('<button type="button" id="lfm-select" class="lfm-btn">')
@@ -117,7 +121,14 @@ $(function () {
     }
   }, true);
   content.addEventListener('dblclick', function (e) {
-    if (Date.now() < lockedUntil || $(e.target).hasClass('lfm-tick')) e.stopPropagation();
+    var link = $(e.target).closest('#content > a[data-id]');
+    if (Date.now() < lockedUntil || $(e.target).hasClass('lfm-tick')) {
+      e.stopPropagation();
+    } else if (framed && link.length && items[link.data('id')].is_file) {
+      // the page around the frame only hears Insert
+      e.stopPropagation();
+      $('#actions [data-action=use]')[0].click();
+    }
   }, true);
 
   // --- upload and drop: files go through script.js's Dropzone, so its type and size rules apply ---
